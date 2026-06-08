@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StepMaster AI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+        margin: 0;
+        padding: 8px;
+        color: #111827;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-height: 0;
+        gap: 0;
+      }
+
+      .app-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+      }
+
+      h1 {
+        font-size: 14px;
+        margin: 0;
+        font-weight: 700;
+        color: #111827;
+      }
+
+      details.panel {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        background: #fafafa;
+        flex-shrink: 0;
+      }
+
+      details.panel > summary {
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+        list-style: none;
+        user-select: none;
+      }
+
+      details.panel > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.panel > summary::before {
+        content: "▸ ";
+        color: #9ca3af;
+        font-size: 10px;
+      }
+
+      details.panel[open] > summary::before {
+        content: "▾ ";
+      }
+
+      details.panel .panel-inner {
+        padding: 8px 10px 10px;
+        border-top: 1px solid #eef2f7;
+        background: #fff;
+        border-radius: 0 0 8px 8px;
+      }
+
+      label {
+        display: block;
+        font-size: 11px;
+        margin-bottom: 3px;
+        color: #6b7280;
+      }
+
+      input[type="password"],
+      input[type="text"].field-full {
+        width: 100%;
+        padding: 5px 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        margin-bottom: 6px;
+        font-size: 12px;
+      }
+
+      .settings-inner input:last-child {
+        margin-bottom: 0;
+      }
+
+      textarea.ai-prompt {
+        width: 100%;
+        min-height: 110px;
+        max-height: 180px;
+        padding: 6px 8px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        font-family: ui-monospace, Consolas, "Courier New", monospace;
+        font-size: 11px;
+        line-height: 1.35;
+        background: #fff;
+        color: #111827;
+        resize: vertical;
+        overflow: auto;
+      }
+
+      .settings-inner textarea.ai-prompt:last-of-type {
+        margin-bottom: 0;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 0;
+        flex: 0 0 auto;
+      }
+
+      .panel-actions {
+        margin-bottom: 8px;
+        flex-shrink: 0;
+      }
+
+      .btn-row button {
+        flex: 1;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 10px;
+        color: #fff;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .controls-main #startBtn,
+      .controls-main #stopBtn {
+        flex: 1.15;
+        min-width: 0;
+      }
+
+      #startBtn {
+        background: #2563eb;
+      }
+
+      #stopBtn {
+        background: #b91c1c;
+      }
+
+      #exportBtn {
+        flex: 1.4;
+        background: #059669;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      #clearBtn {
+        flex: 0.9;
+        background: #6b7280;
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      #copyMdBtn {
+        flex: 0;
+        padding: 6px 12px;
+        font-size: 12px;
+        background: #4b5563;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      #copyMdBtn:hover {
+        background: #374151;
+      }
+
+      #copyMdBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #videoBtn {
+        flex: 0;
+        padding: 6px 12px;
+        font-size: 12px;
+        background: #0f766e;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      #videoBtn:hover {
+        background: #0d9488;
+      }
+
+      #videoBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #aiOptimizeBtn {
+        flex: 0;
+        padding: 6px 12px;
+        font-size: 12px;
+        background: #7c3aed;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      #aiOptimizeBtn:hover {
+        background: #6d28d9;
+      }
+
+      #aiOptimizeBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #status {
+        font-size: 11px;
+        background: #f3f4f6;
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+        color: #4b5563;
+        flex-shrink: 0;
+      }
+
+      .section-title {
+        font-size: 11px;
+        font-weight: 600;
+        margin: 0 0 4px;
+        color: #6b7280;
+      }
+
+      .steps-block {
+        margin-bottom: 8px;
+        flex-shrink: 0;
+      }
+
+      .preview-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        flex-wrap: nowrap;
+        min-width: 0;
+        flex-shrink: 0;
+      }
+
+      .preview-toolbar-tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+        flex-wrap: nowrap;
+      }
+
+      .preview-toolbar-tools select,
+      .preview-toolbar-tools button {
+        flex-shrink: 0;
+      }
+
+      .video-progress {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .video-progress.show {
+        display: flex;
+      }
+
+      #videoProgressBar {
+        width: 100%;
+        height: 10px;
+      }
+
+      #videoProgressText {
+        font-size: 11px;
+        color: #4b5563;
+        min-width: 74px;
+        text-align: right;
+      }
+
+      details.panel.debug-panel {
+        margin-top: 6px;
+        flex-shrink: 0;
+      }
+
+      .debug-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        padding: 0 0 6px;
+      }
+
+      .debug-toolbar button {
+        border: none;
+        border-radius: 4px;
+        padding: 3px 8px;
+        font-size: 11px;
+        cursor: pointer;
+        color: #fff;
+      }
+
+      #copyLogBtn {
+        background: #4b5563;
+      }
+
+      #clearLogBtn {
+        background: #6b7280;
+      }
+
+      #debugLog {
+        max-height: 100px;
+        overflow: auto;
+        background: #0b1020;
+        color: #d1d5db;
+        font-size: 10px;
+        line-height: 1.35;
+        padding: 6px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        border-radius: 4px;
+      }
+
+      #stepList {
+        max-height: 100px;
+        overflow: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        margin-bottom: 0;
+        font-size: 11px;
+      }
+
+      .step-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        border-bottom: 1px solid #f3f4f6;
+      }
+
+      .step-row:last-child {
+        border-bottom: none;
+      }
+
+      .step-meta {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .step-row button.del {
+        flex: 0 0 auto;
+        padding: 4px 8px;
+        font-size: 11px;
+        background: #ef4444;
+      }
+
+      .preview-wrap {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: text;
+      }
+
+      .preview-wrap.is-editing {
+        cursor: default;
+      }
+
+      #preview {
+        flex: 1;
+        margin: 0;
+        padding: 8px;
+        overflow: auto;
+        font-size: 12px;
+        line-height: 1.55;
+        word-break: break-word;
+        background: #fafafa;
+        min-height: 100px;
+      }
+
+      #preview.md-preview h2 {
+        font-size: 14px;
+        margin: 10px 0 8px;
+        font-weight: 700;
+        color: #111827;
+      }
+
+      #preview.md-preview h3 {
+        font-size: 13px;
+        margin: 12px 0 6px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      #preview.md-preview p {
+        margin: 6px 0;
+        color: #374151;
+      }
+
+      #preview.md-preview .md-muted {
+        color: #6b7280;
+        font-style: italic;
+      }
+
+      #preview.md-preview .md-img-wrap {
+        margin: 8px 0;
+      }
+
+      #preview.md-preview img.md-img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+      }
+
+      #mdEditor {
+        flex: 1;
+        min-height: 140px;
+        margin: 0;
+        padding: 10px;
+        border: none;
+        resize: vertical;
+        font-family: ui-monospace, Consolas, "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.45;
+        background: #fff;
+        color: #111827;
+      }
+
+      #mdEditor:focus {
+        outline: 2px solid #93c5fd;
+        outline-offset: -2px;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="app-header">
+      <h1>StepMaster</h1>
+    </div>
+
+    <details class="panel">
+      <summary title="DeepSeek V4 Pro API Key">密钥与接口</summary>
+      <div class="panel-inner settings-inner">
+        <label for="apiKeyInput">DeepSeek Key（V4 Pro · AI 优化 / 导出）</label>
+        <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" />
+
+        <label for="aiPromptTutorialEl" style="margin-top:8px;">AI 提示词（逐步润色：标题/简介/每步文案）</label>
+        <textarea
+          id="aiPromptTutorialEl"
+          class="ai-prompt"
+          spellcheck="false"
+          wrap="soft"
+        ></textarea>
+
+        <label for="aiPromptSmartEl">AI 提示词（智能清理/合并：去重/删多余/生成 segments）</label>
+        <textarea id="aiPromptSmartEl" class="ai-prompt" spellcheck="false" wrap="soft"></textarea>
+      </div>
+    </details>
+
+    <div class="panel-actions">
+      <div class="btn-row controls-main">
+        <button id="startBtn" type="button">开始录制</button>
+        <button id="stopBtn" type="button" hidden>停止录制</button>
+        <button id="exportBtn" type="button">下载 Markdown</button>
+        <button id="clearBtn" type="button" title="清空已录制的步骤与预览">清空步骤</button>
+      </div>
+    </div>
+
+    <p id="status">读取中...</p>
+
+    <div class="steps-block">
+      <div class="section-title">步骤</div>
+      <div id="stepList"></div>
+    </div>
+
+    <div class="preview-toolbar">
+      <div class="preview-toolbar-tools">
+        <button id="aiOptimizeBtn" type="button" title="调用 DeepSeek V4 Pro 生成教程 Markdown">
+          AI优化
+        </button>
+        <button id="copyMdBtn" type="button" title="复制当前 Markdown">复制</button>
+        <button id="videoBtn" type="button" title="生成带国内配音字幕的 MP4 视频">视频</button>
+      </div>
+    </div>
+
+    <div class="preview-wrap" id="previewWrap" title="点击此处编辑 Markdown（失焦自动保存）">
+      <div id="preview" class="md-preview"></div>
+      <textarea id="mdEditor" hidden spellcheck="false" wrap="soft" aria-label="Markdown 源码"></textarea>
+    </div>
+    <div class="video-progress" id="videoProgressWrap">
+      <progress id="videoProgressBar" max="100" value="0"></progress>
+      <span id="videoProgressText">0%</span>
+    </div>
+
+    <details class="panel debug-panel" id="videoLogDetails">
+      <summary title="生成视频时的详细日志">视频日志（调试）</summary>
+      <div class="panel-inner">
+        <div class="debug-toolbar">
+          <button id="copyLogBtn" type="button">复制</button>
+          <button id="clearLogBtn" type="button">清空</button>
+        </div>
+        <div id="debugLog"></div>
+      </div>
+    </details>
+
+    <!-- 必须用外链脚本加载 mp4-muxer：扩展页面 CSP 禁止内联 script，内联会导致库从未加载、误判「不支持」 -->
+    <script src="lib/mp4-muxer.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

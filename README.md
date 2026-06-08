@@ -59,6 +59,10 @@ lib/mp4-muxer.js   # MP4 封装
 
 [MIT License](./LICENSE)
 
+## 作者
+
+[imlichnihao](https://github.com/imlichnihao)
+
 ## 贡献
 
 欢迎 Issue 与 Pull Request。
